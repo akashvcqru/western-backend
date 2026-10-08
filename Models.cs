@@ -69,6 +69,19 @@ namespace western_backend.Models
         public List<string> Content { get; set; } = new();
         public string? LinkText { get; set; } = string.Empty;
         public string? Hyperlink { get; set; } = string.Empty;
+        public string? MetaTitle { get; set; }
+        public string? MetaDescription { get; set; }
+    }
+
+    public class PageSeoItem
+    {
+        public string Id { get; set; } = string.Empty; // e.g. "home", "about", "contact"
+        public string Path { get; set; } = string.Empty; // e.g. "/", "/about", "/contact"
+        public string Name { get; set; } = string.Empty; // e.g. "Home", "About Us"
+        public string? MetaTitle { get; set; }
+        public string? MetaDescription { get; set; }
+        public string? Keywords { get; set; }
+        public System.DateTime? UpdatedAt { get; set; }
     }
 
     public class Inquiry

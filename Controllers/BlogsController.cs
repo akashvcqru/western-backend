@@ -29,6 +29,8 @@ namespace western_backend.Controllers
             public string? ReadTime { get; set; }
             public string? LinkText { get; set; }
             public string? Hyperlink { get; set; }
+            public string? MetaTitle { get; set; }
+            public string? MetaDescription { get; set; }
         }
 
         public BlogsController(AppDbContext context)
@@ -130,7 +132,9 @@ namespace western_backend.Controllers
                 Date = request.Date ?? todayStr,
                 ReadTime = readTime,
                 LinkText = request.LinkText,
-                Hyperlink = request.Hyperlink
+                Hyperlink = request.Hyperlink,
+                MetaTitle = request.MetaTitle,
+                MetaDescription = request.MetaDescription
             };
 
             _context.Blogs.Add(blog);
@@ -170,6 +174,8 @@ namespace western_backend.Controllers
             blog.ReadTime = readTime;
             blog.LinkText = request.LinkText;
             blog.Hyperlink = request.Hyperlink;
+            blog.MetaTitle = request.MetaTitle;
+            blog.MetaDescription = request.MetaDescription;
 
             _context.Blogs.Update(blog);
             await _context.SaveChangesAsync();

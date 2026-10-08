@@ -125,6 +125,8 @@ namespace western_backend
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE SubCategories ADD COLUMN MetaDescription TEXT;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN MetaTitle TEXT;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN MetaDescription TEXT;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD COLUMN MetaTitle TEXT;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD COLUMN MetaDescription TEXT;"); } catch { }
             }
             else
             {
@@ -194,6 +196,8 @@ namespace western_backend
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE SubCategories ADD MetaDescription nvarchar(max) NULL;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD MetaTitle nvarchar(max) NULL;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD MetaDescription nvarchar(max) NULL;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD MetaTitle nvarchar(max) NULL;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD MetaDescription nvarchar(max) NULL;"); } catch { }
             }
 
             // 1. Seed Admin User
