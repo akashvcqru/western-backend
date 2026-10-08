@@ -210,7 +210,8 @@ using (var scope = app.Services.CreateScope())
             dataPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "western-frontend", "src", "data"));
         }
         
-        Console.WriteLine($"[Seeding] Seeding SQLite database from source path: {dataPath}");
+        var isSqlite = db.Database.IsSqlite();
+        Console.WriteLine($"[Seeding] Seeding {(isSqlite ? "SQLite" : "SQL Server")} database from source path: {dataPath}");
         try
         {
             Console.WriteLine("[Diagnostic] Querying Settings keys and lengths...");
