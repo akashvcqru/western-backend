@@ -72,7 +72,8 @@ namespace western_backend.Controllers
             int totalItems = await query.CountAsync();
 
             var blogs = await query
-                .OrderByDescending(b => b.Date)
+                .OrderByDescending(b => b.CreatedAt)
+                .ThenByDescending(b => b.Id)
                 .Skip((page - 1) * limit)
                 .Take(limit)
                 .ToListAsync();
@@ -118,6 +119,16 @@ namespace western_backend.Controllers
                 readTime = $"{minutes} Min Read";
             }
 
+            DateTime createdAt = DateTime.UtcNow;
+            if (!string.IsNullOrWhiteSpace(request.Date))
+            {
+                if (DateTime.TryParse(request.Date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsedDate) ||
+                    DateTime.TryParseExact(request.Date, new[] { "MMM dd, yyyy", "d MMM yyyy", "dd MMM yyyy", "MMMM dd, yyyy", "yyyy-MM-dd" }, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out parsedDate))
+                {
+                    createdAt = parsedDate.Date.Add(DateTime.UtcNow.TimeOfDay);
+                }
+            }
+
             var blog = new BlogPost
             {
                 Id = uniqueId,
@@ -134,7 +145,8 @@ namespace western_backend.Controllers
                 LinkText = request.LinkText,
                 Hyperlink = request.Hyperlink,
                 MetaTitle = request.MetaTitle,
-                MetaDescription = request.MetaDescription
+                MetaDescription = request.MetaDescription,
+                CreatedAt = createdAt
             };
 
             _context.Blogs.Add(blog);
@@ -170,7 +182,16 @@ namespace western_backend.Controllers
             blog.AuthorRole = request.AuthorRole;
             blog.Tags = request.Tags;
             blog.Content = request.Content;
-            if (!string.IsNullOrEmpty(request.Date)) blog.Date = request.Date;
+            if (!string.IsNullOrEmpty(request.Date))
+            {
+                blog.Date = request.Date;
+                if (DateTime.TryParse(request.Date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsedDate) ||
+                    DateTime.TryParseExact(request.Date, new[] { "MMM dd, yyyy", "d MMM yyyy", "dd MMM yyyy", "MMMM dd, yyyy", "yyyy-MM-dd" }, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out parsedDate))
+                {
+                    var timeOfDay = blog.CreatedAt.TimeOfDay != TimeSpan.Zero ? blog.CreatedAt.TimeOfDay : DateTime.UtcNow.TimeOfDay;
+                    blog.CreatedAt = parsedDate.Date.Add(timeOfDay);
+                }
+            }
             blog.ReadTime = readTime;
             blog.LinkText = request.LinkText;
             blog.Hyperlink = request.Hyperlink;

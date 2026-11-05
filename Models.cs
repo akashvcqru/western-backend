@@ -71,6 +71,7 @@ namespace western_backend.Models
         public string? Hyperlink { get; set; } = string.Empty;
         public string? MetaTitle { get; set; }
         public string? MetaDescription { get; set; }
+        public System.DateTime CreatedAt { get; set; } = System.DateTime.UtcNow;
     }
 
     public class PageSeoItem

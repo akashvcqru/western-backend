@@ -127,6 +127,7 @@ namespace western_backend
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN MetaDescription TEXT;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD COLUMN MetaTitle TEXT;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD COLUMN MetaDescription TEXT;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD COLUMN CreatedAt TEXT;"); } catch { }
             }
             else
             {
@@ -198,6 +199,7 @@ namespace western_backend
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Products ADD MetaDescription nvarchar(max) NULL;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD MetaTitle nvarchar(max) NULL;"); } catch { }
                 try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD MetaDescription nvarchar(max) NULL;"); } catch { }
+                try { context.Database.ExecuteSqlRaw("ALTER TABLE Blogs ADD CreatedAt datetime2 NOT NULL DEFAULT GETUTCDATE();"); } catch { }
             }
 
             // 1. Seed Admin User
@@ -794,6 +796,7 @@ namespace western_backend
 
             // 5. Blogs
             var blogs = context.Blogs.ToList();
+            bool anyBlogUpdated = false;
             foreach (var blog in blogs)
             {
                 if (FileStorageService.IsBase64DataUrl(blog.Image))
@@ -802,11 +805,38 @@ namespace western_backend
                     {
                         blog.Image = FileStorageService.SaveBase64File(blog.Image, "blog");
                         Console.WriteLine($"[Migration] Migrated image for blog: {blog.Title}");
+                        anyBlogUpdated = true;
                     }
                     catch (Exception ex)
                     {
                         Console.WriteLine($"[Migration] Failed to migrate image for blog {blog.Title}: {ex.Message}");
                     }
+                }
+
+                // Ensure CreatedAt reflects blog.Date if CreatedAt was default or doesn't match Date
+                if (!string.IsNullOrWhiteSpace(blog.Date))
+                {
+                    if (DateTime.TryParse(blog.Date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dt) ||
+                        DateTime.TryParseExact(blog.Date, new[] { "MMM dd, yyyy", "d MMM yyyy", "dd MMM yyyy", "MMMM dd, yyyy", "yyyy-MM-dd" }, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
+                    {
+                        if (blog.CreatedAt == default || blog.CreatedAt == DateTime.MinValue || blog.CreatedAt.Date != dt.Date)
+                        {
+                            blog.CreatedAt = dt;
+                            anyBlogUpdated = true;
+                        }
+                    }
+                }
+            }
+            if (anyBlogUpdated)
+            {
+                try
+                {
+                    context.SaveChanges();
+                    Console.WriteLine("[Migration] Saved updated blogs.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Migration] Note on saving blogs: {ex.Message}");
                 }
             }
 

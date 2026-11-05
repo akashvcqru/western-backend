@@ -92,7 +92,8 @@ namespace western_backend.Controllers
 
             // ── Blogs ──
             var recentBlogs = await _context.Blogs
-                .OrderByDescending(b => b.Date)
+                .OrderByDescending(b => b.CreatedAt)
+                .ThenByDescending(b => b.Id)
                 .Take(5)
                 .ToListAsync();
 
